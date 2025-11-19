@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AmanahFund - Pembiayaan Syariah Anti Riba</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Poppins Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;700;800&display=swap" rel="stylesheet">
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Define Custom Colors and Font */
+        :root {
+            --primary-dark-blue: #0A2A43; /* Warna Utama */
+            --secondary-emerald-green: #1FAA59; /* Aksen Aksi/Sukses */
+            --accent-gold: #D4AF37; /* Aksen Islami/Premium */
+            --soft-white: #fcfdfe; /* Lebih soft dari putih murni */
+            --soft-shadow: 0 8px 20px rgba(10, 42, 67, 0.08), 0 3px 6px rgba(10, 42, 67, 0.05); /* Shadow lebih dalam, warna biru tua */
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0f3f8; /* Background lebih teduh */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        /* Mobile Frame Styling */
+        #app {
+            width: 100%;
+            max-width: 420px;
+            min-height: 90vh;
+            background-color: var(--soft-white);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.15);
+            overflow-y: auto;
+            border-radius: 2.5rem; /* Sudut lebih lembut */
+            position: relative;
+        }
+
+        .screen {
+            display: none;
+            min-height: 100%;
+            padding: 32px 24px;
+        }
+
+        /* Custom Component Styles */
+        .btn-primary {
+            background-color: var(--secondary-emerald-green);
+            color: white;
+            font-weight: 600;
+            border-radius: 1.25rem; /* Lebih bulat */
+            padding: 0.9rem 1.5rem;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 6px 15px rgba(31, 170, 89, 0.45);
+        }
+        .btn-primary:hover {
+            opacity: 0.95;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(31, 170, 89, 0.6);
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.8rem 1.25rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 1rem;
+            background-color: var(--soft-white);
+            transition: all 0.3s;
+            box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .input-field:focus {
+            border-color: var(--secondary-emerald-green);
+            box-shadow: 0 0 0 3px rgba(31, 170, 89, 0.15);
+            outline: none;
+        }
+
+        .card-elegant {
+            background-color: var(--soft-white);
+            border-radius: 2rem;
+            padding: 24px;
+            box-shadow: var(--soft-shadow);
+            transition: transform 0.2s ease;
+        }
+        .card-elegant:hover {
+             /* Neumorphism-like lift */
+            box-shadow: 0 10px 30px rgba(10, 42, 67, 0.12), 0 4px 8px rgba(10, 42, 67, 0.07);
+        }
+
+        .header-bar-minimal {
+            background-color: var(--soft-white);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 1px solid #f0f0f0;
+            margin: -32px -24px 0 -24px; /* Adjust padding removal */
+        }
+        
+        /* Ensure content starts below header */
+        .screen > .header-bar-minimal + * {
+            margin-top: 32px;
+        }
+
+
+        .icon-round-gold-accent {
+            background: linear-gradient(135deg, var(--accent-gold), #FFD75F);
+            color: var(--primary-dark-blue);
+            padding: 10px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(212, 175, 55, 0.3);
+        }
+        
+        /* Custom progress bar for dashboard */
+        .progress-bar-custom {
+            height: 10px;
+            border-radius: 9999px;
+            background-color: #e5e7eb;
+        }
+        .progress-bar-custom-fill {
+            height: 100%;
+            background-color: var(--secondary-emerald-green);
+            border-radius: 9999px;
+            transition: width 1s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        
+        /* Gold gradient text */
+        .gold-text-gradient {
+            background: linear-gradient(90deg, var(--accent-gold), #FFD75F, var(--accent-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Active filter button style */
+        .filter-button {
+            padding: 8px 16px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: 9999px;
+            flex-shrink: 0;
+            transition: all 0.2s;
+            cursor: pointer;
+            background-color: #e5e7eb; /* default: gray-200 */
+            color: #4b5563; /* default: gray-700 */
+        }
+        .filter-button.active-filter {
+            background-color: var(--secondary-emerald-green);
+            color: white;
+            box-shadow: 0 4px 10px rgba(31, 170, 89, 0.3);
+            font-weight: 600;
+        }
+        
+        /* Hide scrollbar for category and history filters while keeping functionality */
+        .overflow-x-auto::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+        .overflow-x-auto {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        
+    </style>
+</head>
+<body class="p-4">
+
+    <!-- Main Mobile Container -->
+    <div id="app">
+
+        <!-- 1. Landing Page (Pengenalan Aplikasi) -->
+        <div id="landing" class="screen flex flex-col justify-between py-10 px-6">
+            <div class="text-center pt-10">
+                <div class="flex justify-center items-center mb-4">
+                    <i data-lucide="gem" class="w-10 h-10" style="color: var(--accent-gold);"></i>
+                    <span class="text-5xl font-extrabold ml-2" style="color: var(--primary-dark-blue);">Amanah</span>
+                    <span class="text-5xl font-light" style="color: var(--secondary-emerald-green);">Fund</span>
+                </div>
+                <p class="mt-4 text-2xl font-semibold leading-snug" style="color: var(--primary-dark-blue);">
+                    Pembiayaan Halal, <span class="gold-text-gradient font-extrabold">Anti Riba</span>
+                </p>
+                <p class="mt-2 text-gray-500 text-sm">Prinsip Syariah, Transaksi Mudah, Penuh Keberkahān.</p>
+            </div>
+
+            <!-- Modern Islamic Geometric Illustration Placeholder -->
+            <div class="my-12 h-64 flex items-center justify-center bg-gray-50 rounded-3xl" style="box-shadow: 0 10px 30px rgba(10, 42, 67, 0.05);">
+                <div class="text-center text-gray-400">
+                    <i data-lucide="mosque" class="w-16 h-16 mx-auto mb-2" style="color: var(--primary-dark-blue);"></i>
+                    <p class="text-sm">Ilustrasi Desain Islami Modern</p>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <button class="btn-primary w-full text-lg" onclick="showScreen('register')">
+                    <i data-lucide="user-plus" class="w-5 h-5 mr-2 inline-block"></i>
+                    Buat Akun Baru (Daftar)
+                </button>
+                <button class="w-full py-3 text-lg font-medium rounded-xl border-2 border-gray-200" style="color: var(--primary-dark-blue); background-color: white;" onclick="showScreen('login')">
+                    Masuk ke Akun
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. Login Screen -->
+        <div id="login" class="screen">
+            <div class="mt-6">
+                <h2 class="text-3xl font-bold mb-3" style="color: var(--primary-dark-blue);">Masuk</h2>
+                <p class="text-gray-500 mb-10">Silakan masukkan detail akun AmanahFund Anda.</p>
+                
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-semibold mb-2" style="color: var(--primary-dark-blue);">Email / Nomor HP</label>
+                        <input type="text" placeholder="Masukkan Email atau Nomor HP" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2" style="color: var(--primary-dark-blue);">Kata Sandi</label>
+                        <input type="password" placeholder="Minimal 8 karakter" class="input-field">
+                        <a href="#" class="block text-right mt-3 text-sm font-medium" style="color: var(--accent-gold);">Lupa Kata Sandi?</a>
+                    </div>
+                </div>
+
+                <button class="btn-primary w-full mt-12 text-lg" onclick="showScreen('dashboard')">
+                    <i data-lucide="log-in" class="w-5 h-5 mr-2 inline-block"></i>
+                    Masuk ke Aplikasi
+                </button>
+
+                <div class="text-center mt-8">
+                    <span class="text-gray-500">Belum punya akun?</span>
+                    <a href="#" class="font-bold ml-1" style="color: var(--secondary-emerald-green);" onclick="showScreen('register')">Daftar Sekarang</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Register Screen -->
+        <div id="register" class="screen">
+            <div class="mt-6">
+                <h2 class="text-3xl font-bold mb-3" style="color: var(--primary-dark-blue);">Buat Akun Baru</h2>
+                <p class="text-gray-500 mb-8">Hanya butuh beberapa langkah mudah.</p>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-2" style="color: var(--primary-dark-blue);">Nama Lengkap</label>
+                        <input type="text" placeholder="Nama sesuai KTP" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2" style="color: var(--primary-dark-blue);">Email / Nomor HP</label>
+                        <input type="text" placeholder="Contoh: 0812xxxxxx" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2" style="color: var(--primary-dark-blue);">Kata Sandi</label>
+                        <input type="password" placeholder="Buat kata sandi yang kuat" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2" style="color: var(--primary-dark-blue);">Konfirmasi Kata Sandi</label>
+                        <input type="password" placeholder="Ulangi Kata Sandi" class="input-field">
+                    </div>
+
+                    <div class="flex items-start pt-3">
+                        <input type="checkbox" id="akad_agree" class="mt-1 mr-3 h-5 w-5 rounded-md border-gray-300" style="accent-color: var(--secondary-emerald-green);">
+                        <label for="akad_agree" class="text-sm text-gray-600">
+                            Saya menyetujui <span class="font-bold" style="color: var(--secondary-emerald-green);">Akad Pendaftaran Syariah</span> dan Syarat Ketentuan.
+                        </label>
+                    </div>
+                </div>
+
+                <button class="btn-primary w-full mt-8 text-lg" onclick="showScreen('otp')">
+                    Daftar & Verifikasi
+                </button>
+            </div>
+        </div>
+
+        <!-- 4. OTP Verification Screen -->
+        <div id="otp" class="screen text-center">
+            <div class="mt-6">
+                <h2 class="text-3xl font-bold mb-4" style="color: var(--primary-dark-blue);">Verifikasi OTP</h2>
+                <p class="text-gray-600 mb-10">Masukkan kode 6 digit yang telah dikirimkan ke email Anda.</p>
+                
+                <div class="flex justify-center space-x-3 mb-10">
+                    <input type="text" maxlength="1" class="w-12 h-16 text-center text-3xl font-bold border-2 rounded-xl focus:border-[#1FAA59] focus:ring-4 focus:ring-[#1FAA59]/10" style="border-color: #e0e0e0; color: var(--primary-dark-blue);">
+                    <input type="text" maxlength="1" class="w-12 h-16 text-center text-3xl font-bold border-2 rounded-xl focus:border-[#1FAA59] focus:ring-4 focus:ring-[#1FAA59]/10" style="border-color: #e0e0e0; color: var(--primary-dark-blue);">
+                    <input type="text" maxlength="1" class="w-12 h-16 text-center text-3xl font-bold border-2 rounded-xl focus:border-[#1FAA59] focus:ring-4 focus:ring-[#1FAA59]/10" style="border-color: #e0e0e0; color: var(--primary-dark-blue);">
+                    <input type="text" maxlength="1" class="w-12 h-16 text-center text-3xl font-bold border-2 rounded-xl focus:border-[#1FAA59] focus:ring-4 focus:ring-[#1FAA59]/10" style="border-color: #e0e0e0; color: var(--primary-dark-blue);">
+                    <input type="text" maxlength="1" class="w-12 h-16 text-center text-3xl font-bold border-2 rounded-xl focus:border-[#1FAA59] focus:ring-4 focus:ring-[#1FAA59]/10" style="border-color: #e0e0e0; color: var(--primary-dark-blue);">
+                    <input type="text" maxlength="1" class="w-12 h-16 text-center text-3xl font-bold border-2 rounded-xl focus:border-[#1FAA59] focus:ring-4 focus:ring-[#1FAA59]/10" style="border-color: #e0e0e0; color: var(--primary-dark-blue);">
+                </div>
+
+                <button class="btn-primary w-full text-lg" onclick="showScreen('login')">
+                    Verifikasi Kode
+                </button>
+
+                <p class="mt-6 text-gray-500">
+                    Kirim ulang kode dalam <span id="otp-timer" class="font-bold" style="color: var(--primary-dark-blue);">59 detik</span>.
+                </p>
+                <a href="#" class="mt-2 text-sm font-bold text-gray-400" id="resend-link">
+                    Kirim Ulang Kode
+                </a>
+            </div>
+        </div>
+        
+        <!-- Navigation Bar (Fixed Bottom) -->
+        <div id="nav-bar" class="fixed bottom-0 left-0 right-0 w-full max-w-[420px] mx-auto p-3 bg-white border-t border-gray-100 rounded-t-[2rem] shadow-2xl" style="display: none; z-index: 50;">
+            <div class="flex justify-around">
+                <!-- Beranda -->
+                <button class="nav-item text-center p-2 text-gray-400 transition-colors" onclick="showScreen('dashboard')">
+                    <i data-lucide="home" class="w-6 h-6 mx-auto"></i>
+                    <span class="text-xs font-medium">Beranda</span>
+                </button>
+                <!-- Katalog Mitra -->
+                <button class="nav-item text-center p-2 text-gray-400 transition-colors" onclick="showScreen('catalog')">
+                    <i data-lucide="shopping-bag" class="w-6 h-6 mx-auto"></i>
+                    <span class="text-xs font-medium">Mitra</span>
+                </button>
+                <!-- Ajukan Baru (Center Button - Highlighted) -->
+                <button class="nav-item text-center p-0.5 -mt-6 transition-colors" onclick="showScreen('submission')">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center border-4" style="border-color: #f0f3f8; box-shadow: 0 5px 15px rgba(31, 170, 89, 0.45);">
+                        <div class="w-full h-full rounded-full flex items-center justify-center" style="background-color: var(--secondary-emerald-green);">
+                            <i data-lucide="plus" class="w-7 h-7 text-white"></i>
+                        </div>
+                    </div>
+                    <span class="text-xs font-medium mt-1 block" style="color: var(--primary-dark-blue);">Ajukan</span>
+                </button>
+                <!-- Riwayat -->
+                <button class="nav-item text-center p-2 text-gray-400 transition-colors" onclick="showScreen('history')">
+                    <i data-lucide="receipt" class="w-6 h-6 mx-auto"></i>
+                    <span class="text-xs font-medium">Riwayat</span>
+                </button>
+                <!-- Profil -->
+                <button class="nav-item text-center p-2 text-gray-400 transition-colors" onclick="showScreen('profile')">
+                    <i data-lucide="user" class="w-6 h-6 mx-auto"></i>
+                    <span class="text-xs font-medium">Profil</span>
+                </button>
+            </div>
+        </div>
+
+
+        <!-- 8. Dashboard Cicilan -->
+        <div id="dashboard" class="screen pb-32">
+            <div class="header-bar-minimal">
+                <h1 class="text-2xl font-bold" style="color: var(--primary-dark-blue);">Halo,Mada</span>!</h1>
+                <i data-lucide="bell" class="w-6 h-6 text-gray-500 hover:text-gray-700"></i>
+            </div>
+            
+            <!-- Main Info Card: Dark Blue with Gold/Green Accents -->
+            <div class="mt-6 p-6 card-elegant" style="background-color: var(--primary-dark-blue); color: white; border: 1px solid var(--accent-gold);">
+                <div class="flex items-center space-x-4 mb-4">
+                    <!-- Menggunakan ID untuk foto profil -->
+                    <img id="dashboard-profile-img" src="https://placehold.co/50x50/D4AF37/0A2A43?text=M" alt="User Avatar" class="rounded-full w-12 h-12 border-2 border-[#D4AF37]">
+                    <h3 class="text-xl font-semibold"></h3>
+                </div>
+                <div class="mt-4 pt-4 border-t border-gray-700">
+                    <p class="text-sm text-gray-300">Total Kewajiban Aktif</p>
+                    <p class="text-4xl font-extrabold mt-1" style="color: var(--accent-gold);">Rp 15.450.000</p>
+                    <div class="flex items-center mt-3 bg-gray-700/50 p-2 rounded-xl">
+                         <i data-lucide="check-circle" class="w-5 h-5 mr-2" style="color: var(--secondary-emerald-green);"></i>
+                        <span class="text-xs font-medium">Status Amanah: </span>
+                        <span class="text-xs font-bold ml-1" style="color: var(--secondary-emerald-green);">Sangat Baik</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cicilan Progress Card -->
+            <div class="mt-6 card-elegant">
+                <h4 class="text-xl font-bold mb-4" style="color: var(--primary-dark-blue);">Proyek Murabahah (Gawai)</h4>
+                
+                <div class="flex justify-between text-sm font-medium text-gray-600 mb-2">
+                    <span>Rp 4.500.000 Terbayar</span>
+                    <span style="color: var(--secondary-emerald-green);">6/24 Bulan (25%)</span>
+                </div>
+                
+                <div class="progress-bar-custom">
+                    <div class="progress-bar-custom-fill" style="width: 25%;"></div>
+                </div>
+                <div class="flex justify-between text-xs mt-2 text-gray-500">
+                    <span>Awal: 20 Jul 2023</span>
+                    <span>Jatuh Tempo Berikut: <span class="font-semibold text-red-500">20 Jan 2024</span></span>
+                </div>
+                
+                <button class="w-full mt-4 py-2 text-sm font-semibold rounded-lg bg-yellow-500/10 text-yellow-700 hover:bg-yellow-500/20">
+                    <i data-lucide="wallet" class="w-4 h-4 mr-1 inline-block"></i>
+                    Bayar Sekarang
+                </button>
+            </div>
+
+            <!-- Menu Cepat / Fitur Unggulan -->
+            <h4 class="text-xl font-bold mt-8 mb-4" style="color: var(--primary-dark-blue);">Akses Cepat</h4>
+            <div class="grid grid-cols-3 gap-4 text-center">
+                <div class="card-elegant p-4 hover:scale-105 cursor-pointer" onclick="showScreen('submission')">
+                    <div class="icon-round-gold-accent mx-auto mb-2"><i data-lucide="send-horizontal" class="w-5 h-5"></i></div>
+                    <p class="text-sm font-medium text-gray-700">Ajukan Baru</p>
+                </div>
+                <div class="card-elegant p-4 hover:scale-105 cursor-pointer" onclick="showScreen('scoring')">
+                    <div class="icon-round-gold-accent mx-auto mb-2"><i data-lucide="trophy" class="w-5 h-5"></i></div>
+                    <p class="text-sm font-medium text-gray-700">Skoring Amanah</p>
+                </div>
+                <div class="card-elegant p-4 hover:scale-105 cursor-pointer" onclick="showScreen('education')">
+                    <div class="icon-round-gold-accent mx-auto mb-2"><i data-lucide="graduation-cap" class="w-5 h-5"></i></div>
+                    <p class="text-sm font-medium text-gray-700">Edukasi Syariah</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Pengajuan Pembiayaan -->
+        <div id="submission" class="screen pb-32">
+            <div class="header-bar-minimal">
+                <button onclick="showScreen('dashboard')"><i data-lucide="arrow-left" class="w-6 h-6 text-gray-600"></i></button>
+                <h1 class="text-xl font-bold" style="color: var(--primary-dark-blue);">Form Pengajuan</h1>
+                <span class="w-6"></span>
+            </div>
+
+            <h2 class="text-2xl font-bold mt-4 mb-6" style="color: var(--primary-dark-blue);">Detail Kebutuhan Pembiayaan</h2>
+
+            <div class="space-y-6">
+                <!-- Nominal -->
+                <div>
+                    <label class="block text-sm font-semibold mb-2" style="color: var(--primary-dark-blue);">Nominal Diajukan (Rp)</label>
+                    <input type="number" placeholder="Contoh: 10000000" class="input-field text-xl font-bold">
+                </div>
+                <!-- Tujuan -->
+                <div>
+                    <label class="block text-sm font-semibold mb-2" style="color: var(--primary-dark-blue);">Tujuan Pembiayaan</label>
+                    <select class="input-field">
+                        <option>Modal Usaha/UMKM</option>
+                        <option>Pembelian Barang (Gawai/Kendaraan)</option>
+                        <option>Pendidikan</option>
+                        <option>Kebutuhan Mendesak (Qardh)</option>
+                        <option>Lainnya</option>
+                    </select>
+                </div>
+                <!-- Jenis Akad (Link ke layar 6) -->
+                <div>
+                    <label class="block text-sm font-semibold mb-2" style="color: var(--primary-dark-blue);">Jenis Akad Syariah</label>
+                    <button class="w-full text-left input-field flex items-center justify-between font-medium" onclick="showScreen('akad')" style="border: 2px solid var(--accent-gold); background-color: #F8F4E8;">
+                        <span style="color: var(--primary-dark-blue);">Pilih Akad Syariah yang Sesuai...</span>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-gray-500"></i>
+                    </button>
+                </div>
+                <!-- Upload Dokumen -->
+                <div>
+                    <label class="block text-sm font-semibold mb-2" style="color: var(--primary-dark-blue);">Dokumen Pendukung (KTP/SKU/Slip Gaji)</label>
+                    <div class="input-field flex items-center justify-between">
+                        <span class="text-gray-500 text-sm">Belum ada file dipilih...</span>
+                        <input type="file" class="hidden" id="upload-doc">
+                        <label for="upload-doc" class="px-4 py-2 text-sm font-semibold rounded-xl cursor-pointer" style="background-color: var(--secondary-emerald-green); color: white;">
+                            <i data-lucide="upload" class="w-4 h-4 mr-1 inline-block"></i> Upload
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-primary w-full mt-10 text-lg" onclick="showScreen('simulation')">
+                Lanjut ke Simulasi
+            </button>
+        </div>
+
+        <!-- 6. Pilih Akad Syariah -->
+        <div id="akad" class="screen pb-32">
+            <div class="header-bar-minimal">
+                <button onclick="showScreen('submission')"><i data-lucide="arrow-left" class="w-6 h-6 text-gray-600"></i></button>
+                <h1 class="text-xl font-bold" style="color: var(--primary-dark-blue);">Pilih Akad</h1>
+                <span class="w-6"></span>
+            </div>
+
+            <h2 class="text-2xl font-bold mt-4 mb-6" style="color: var(--primary-dark-blue);">Akad Sesuai Kebutuhan</h2>
+
+            <div class="space-y-4">
+                <!-- Card Murabahah -->
+                <div class="card-elegant p-5 border-l-4 border-[#D4AF37] cursor-pointer hover:border-[#1FAA59]">
+                    <div class="flex items-start">
+                        <i data-lucide="tag" class="w-6 h-6 mt-1 mr-3" style="color: var(--accent-gold);"></i>
+                        <div>
+                            <h3 class="font-extrabold text-xl" style="color: var(--primary-dark-blue);">Murabahah</h3>
+                            <p class="text-sm text-gray-600 mt-1">
+                                <span class="font-semibold text-[#1FAA59]">Jual Beli.</span> Pembiayaan untuk barang/aset dengan tambahan margin keuntungan tetap. Cocok untuk pembelian.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Qardhul Hasan -->
+                <div class="card-elegant p-5 border-l-4 border-gray-200 cursor-pointer hover:border-[#1FAA59]">
+                    <div class="flex items-start">
+                        <i data-lucide="heart" class="w-6 h-6 mt-1 mr-3" style="color: var(--secondary-emerald-green);"></i>
+                        <div>
+                            <h3 class="font-extrabold text-xl" style="color: var(--primary-dark-blue);">Qardhul Hasan</h3>
+                            <p class="text-sm text-gray-600 mt-1">
+                                <span class="font-semibold text-[#1FAA59]">Pinjaman Kebajikan.</span> Pinjaman tanpa imbalan (nol margin) untuk kebutuhan mendesak.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Ijarah -->
+                <div class="card-elegant p-5 border-l-4 border-gray-200 cursor-pointer hover:border-[#1FAA59]">
+                    <div class="flex items-start">
+                        <i data-lucide="wrench" class="w-6 h-6 mt-1 mr-3" style="color: var(--primary-dark-blue);"></i>
+                        <div>
+                            <h3 class="font-extrabold text-xl" style="color: var(--primary-dark-blue);">Ijarah</h3>
+                            <p class="text-sm text-gray-600 mt-1">
+                                <span class="font-semibold text-[#1FAA59]">Sewa.</span> Pembiayaan untuk jasa atau hak guna aset yang dibayar secara sewa.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-primary w-full mt-10 text-lg" onclick="showScreen('simulation')">
+                <i data-lucide="check-circle" class="w-5 h-5 mr-2 inline-block"></i>
+                Konfirmasi Pilihan Akad
+            </button>
+        </div>
+
+        <!-- 7. Simulasi Pembiayaan -->
+        <div id="simulation" class="screen pb-32">
+            <div class="header-bar-minimal">
+                <button onclick="showScreen('submission')"><i data-lucide="arrow-left" class="w-6 h-6 text-gray-600"></i></button>
+                <h1 class="text-xl font-bold" style="color: var(--primary-dark-blue);">Simulasi Murabahah</h1>
+                <span class="w-6"></span>
+            </div>
+
+            <h2 class="text-2xl font-bold mt-4 mb-4" style="color: var(--primary-dark-blue);">Perhitungan Transparan</h2>
+            <p class="text-gray-500 mb-6 text-sm">Perkiraan cicilan Anda berdasarkan nominal Rp 10 Juta dan tenor 24 Bulan.</p>
+
+            <!-- Simulation Results Card -->
+            <div class="card-elegant p-6 mb-6" style="background-color: var(--primary-dark-blue); color: white;">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-300">Total Nominal Pembiayaan</span>
+                    <span class="text-xl font-semibold" style="color: var(--accent-gold);">Rp 11.200.000</span>
+                </div>
+                <div class="h-px bg-gray-600 my-4"></div>
+                <div class="text-center">
+                    <span class="text-sm font-light">Cicilan Bulanan (24x)</span>
+                    <p class="text-5xl font-extrabold mt-1" style="color: var(--secondary-emerald-green);">Rp 466K</p>
+                    <p class="text-xs text-gray-400 mt-2">(Rp 466.667)</p>
+                </div>
+            </div>
+            
+            <!-- Detail Breakdown -->
+            <h3 class="text-xl font-bold mb-4" style="color: var(--primary-dark-blue);">Detail Angsuran</h3>
+            <div class="space-y-3">
+                <div class="flex justify-between text-gray-600 border-b pb-2">
+                    <span class="font-medium">Harga Pokok Awal</span>
+                    <span class="font-semibold text-gray-800">Rp 10.000.000</span>
+                </div>
+                <div class="flex justify-between text-gray-600 border-b pb-2">
+                    <span class="font-medium">Margin Keuntungan (12%)</span>
+                    <span class="font-semibold text-gray-800">Rp 1.200.000</span>
+                </div>
+                <div class="flex justify-between text-gray-600 pt-2 font-bold" style="color: var(--secondary-emerald-green);">
+                    <span>Total Kewajiban</span>
+                    <span>Rp 11.200.000</span>
+                </div>
+            </div>
+
+            <button class="btn-primary w-full mt-10 text-lg" onclick="showScreen('dashboard')">
+                Ajukan Pembiayaan Ini
+            </button>
+        </div>
+
+        <!-- 9. Katalog Mitra Halal -->
+        <div id="catalog" class="screen pb-32">
+            <div class="header-bar-minimal">
+                <button onclick="showScreen('dashboard')"><i data-lucide="arrow-left" class="w-6 h-6 text-gray-600"></i></button>
+                <h1 class="text-xl font-bold" style="color: var(--primary-dark-blue);">Mitra Halal</h1>
+                <i data-lucide="search" class="w-6 h-6 text-gray-600"></i>
+            </div>
+
+            <h2 class="text-2xl font-bold mt-4 mb-4" style="color: var(--primary-dark-blue);">Eksplorasi Katalog</h2>
+
+            <!-- Kategori Filter - Menggunakan overflow-x-auto untuk horizontal scroll -->
+            <div id="category-filters" class="flex space-x-3 mt-4 overflow-x-auto pb-3 -mx-6 px-6">
+                <!-- Tombol filter di-generate di JS -->
+            </div>
+
+            <!-- Daftar Produk -->
+            <div id="product-list" class="grid grid-cols-1 gap-4 mt-4">
+                <!-- Daftar produk di-generate di JS -->
+            </div>
+        </div>
+
+        <!-- 10. Profil Pengguna -->
+        <div id="profile" class="screen pb-32">
+            <div class="header-bar-minimal">
+                <button onclick="showScreen('dashboard')"><i data-lucide="arrow-left" class="w-6 h-6 text-gray-600"></i></button>
+                <h1 class="text-xl font-bold" style="color: var(--primary-dark-blue);">Profil Saya</h1>
+                <i data-lucide="log-out" class="w-6 h-6 text-red-500 hover:text-red-700" onclick="showScreen('landing')"></i>
+            </div>
+
+            <div class="text-center mt-6 card-elegant p-8 relative">
+                <!-- Foto Profil -->
+                <img id="profile-img" src="https://placehold.co/100x100/0A2A43/D4AF37?text=M" alt="User Avatar" class="rounded-full w-24 h-24 mx-auto border-4" style="border-color: var(--accent-gold);">
+                
+                <!-- Nama Pengguna -->
+                <h3 id="profile-user-name" class="text-2xl font-bold mt-4" style="color: var(--primary-dark-blue);">Fulan bin Fulanah</h3>
+                <p class="text-gray-500 text-sm">ID: 981273892</p>
+                <p class="text-gray-500 text-sm">fulan.bin.fulanah@mail.com</p>
+
+                <!-- Tombol Edit Profil -->
+                <button onclick="showScreen('edit-profile')" class="mt-4 px-4 py-2 text-sm font-semibold rounded-full border-2 border-gray-200 text-gray-700 hover:bg-gray-50">
+                    <i data-lucide="pencil" class="w-4 h-4 mr-1 inline-block"></i> Edit Profil
+                </button>
+            </div>
+
+            <h3 class="text-xl font-bold mt-8 mb-4" style="color: var(--primary-dark-blue);">Informasi Akun</h3>
+            <div class="space-y-3">
+                <div class="card-elegant p-4 flex items-center justify-between hover:scale-[1.02]" onclick="showScreen('scoring')">
+                    <div class="flex items-center">
+                        <div class="icon-round-gold-accent mr-3 bg-green-100/50"><i data-lucide="shield-check" class="w-5 h-5 text-[#1FAA59]"></i></div>
+                        <p class="font-semibold text-gray-700">Skor Amanah Anda</p>
+                    </div>
+                    <span class="font-extrabold text-xl" style="color: var(--secondary-emerald-green);">92</span>
+                </div>
+                
+                <div class="card-elegant p-4 flex items-center justify-between hover:scale-[1.02]" onclick="showScreen('history')">
+                    <div class="flex items-center">
+                        <div class="icon-round-gold-accent mr-3"><i data-lucide="list-ordered" class="w-5 h-5"></i></div>
+                        <p class="font-semibold text-gray-700">Histori Transaksi</p>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                </div>
+
+                <div class="card-elegant p-4 flex items-center justify-between hover:scale-[1.02]" onclick="showScreen('security')">
+                    <div class="flex items-center">
+                        <div class="icon-round-gold-accent mr-3 bg-blue-100/50"><i data-lucide="lock" class="w-5 h-5 text-blue-600"></i></div>
+                        <p class="font-semibold text-gray-700">Pengaturan Keamanan</p>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 15. Edit Profil -->
+        <div id="edit-profile" class="screen pb-32">
+            <div class="header-bar-minimal">
+                <button onclick="showScreen('profile')"><i data-lucide="arrow-left" class="w-6 h-6 text-gray-600"></i></button>
+                <h1 class="text-xl font-bold" style="color: var(--primary-dark-blue);">Edit Profil</h1>
+                <span class="w-6"></span>
+            </div>
+
+            <h2 class="text-2xl font-bold mt-4 mb-8" style="color: var(--primary-dark-blue);">Perbarui Data Akun</h2>
+
+            <!-- Edit Foto Profil -->
+            <div class="text-center mb-10">
+                <div class="relative w-32 h-32 mx-auto mb-4">
+                    <img id="edit-profile-img-preview" src="https://placehold.co/128x128/0A2A43/D4AF37?text=M" alt="User Avatar" class="rounded-full w-32 h-32 object-cover border-4 border-gray-200">
+                    <label for="photo-upload" class="absolute bottom-0 right-0 p-2 rounded-full cursor-pointer border-2 border-white" style="background-color: var(--secondary-emerald-green);">
+                        <i data-lucide="camera" class="w-5 h-5 text-white"></i>
+                        <input type="file" id="photo-upload" accept="image/*" class="hidden" onchange="previewProfilePhoto(event)">
+                    </label>
+                </div>
+                <p class="text-sm text-gray-500">Ganti Foto Profil</p>
+            </div>
+
+            <div class="space-y-6">
+                <!-- Edit Nama -->
+                <div>
+                    <label class="block text-sm font-semibold mb-2" style="color: var(--primary-dark-blue);">Nama Lengkap</label>
+                    <input type="text" id="edit-name-input" placeholder="Nama Anda" class="input-field" value="Fulan bin Fulanah">
+                </div>
+                <!-- Email (Non-editable for mock) -->
+                <div>
+                    <label class="block text-sm font-semibold mb-2" style="color: var(--primary-dark-blue);">Email</label>
+                    <input type="text" value="fulan.bin.fulanah@mail.com" class="input-field bg-gray-100 text-gray-500" readonly>
+                </div>
+                
+            </div>
+
+            <button class="btn-primary w-full mt-10 text-lg" onclick="saveProfileChanges()">
+                <i data-lucide="save" class="w-5 h-5 mr-2 inline-block"></i>
+                Simpan Perubahan
+            </button>
+        </div>
+
+
+        <!-- 14. Pengaturan Keamanan -->
+        <div id="security" class="screen pb-32">
+            <div class="header-bar-minimal">
+                <button onclick="showScreen('profile')"><i data-lucide="arrow-left" class="w-6 h-6 text-gray-600"></i></button>
+                <h1 class="text-xl font-bold" style="color: var(--primary-dark-blue);">Keamanan Akun</h1>
+                <span class="w-6"></span>
+            </div>
+
+            <h2 class="text-2xl font-bold mt-4 mb-6" style="color: var(--primary-dark-blue);">Lindungi Akun Anda</h2>
+            <p class="text-gray-500 mb-6 text-sm">Kelola kata sandi, verifikasi dua langkah, dan preferensi keamanan lainnya.</p>
+
+            <div class="space-y-4">
+                <!-- Ganti Kata Sandi -->
+                <div class="card-elegant p-4 flex items-center justify-between hover:scale-[1.02] cursor-pointer border-l-4 border-gray-200 hover:border-red-500">
+                    <div class="flex items-center">
+                        <div class="icon-round-gold-accent mr-3 bg-red-100/50"><i data-lucide="key" class="w-5 h-5 text-red-600"></i></div>
+                        <p class="font-semibold text-gray-700">Ubah Kata Sandi</p>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                </div>
+
+                <!-- Otentikasi Dua Faktor -->
+                <div class="card-elegant p-4 flex items-center justify-between hover:scale-[1.02] border-l-4 border-gray-200 hover:border-blue-500">
+                    <div class="flex items-center">
+                        <div class="icon-round-gold-accent mr-3 bg-blue-100/50"><i data-lucide="shield" class="w-5 h-5 text-blue-600"></i></div>
+                        <p class="font-semibold text-gray-700">Verifikasi Dua Langkah (2FA)</p>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="text-sm font-bold mr-3 text-green-600">Aktif</span>
+                        <!-- Toggle Switch Placeholder -->
+                        <div class="w-10 h-6 flex items-center rounded-full p-1 cursor-pointer bg-green-500">
+                            <div class="bg-white w-4 h-4 rounded-full shadow-md transform translate-x-4 transition-transform"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kelola Perangkat -->
+                <div class="card-elegant p-4 flex items-center justify-between hover:scale-[1.02] cursor-pointer border-l-4 border-gray-200 hover:border-[#1FAA59]">
+                    <div class="flex items-center">
+                        <div class="icon-round-gold-accent mr-3 bg-green-100/50"><i data-lucide="monitor" class="w-5 h-5 text-[#1FAA59]"></i></div>
+                        <p class="font-semibold text-gray-700">Kelola Perangkat Aktif</p>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                </div>
+            </div>
+            
+            <p class="mt-8 text-sm text-gray-500 p-4 rounded-xl border border-gray-200" style="background-color: #f7f7f7;">
+                Tips: Selalu jaga kerahasiaan Kata Sandi Anda. AmanahFund tidak pernah meminta Kata Sandi atau OTP Anda melalui saluran tidak resmi.
+            </p>
+        </div>
+
+
+        <!-- 11. Skoring Amanah -->
+        <div id="scoring" class="screen pb-32">
+            <div class="header-bar-minimal">
+                <button onclick="showScreen('profile')"><i data-lucide="arrow-left" class="w-6 h-6 text-gray-600"></i></button>
+                <h1 class="text-xl font-bold" style="color: var(--primary-dark-blue);">Skoring Amanah</h1>
+                <i data-lucide="info" class="w-6 h-6 text-gray-600"></i>
+            </div>
+
+            <!-- Score Display -->
+            <div class="text-center mt-6 card-elegant p-8" style="background-color: var(--primary-dark-blue); color: white;">
+                <p class="text-gray-300 text-xl font-light">Skor Amanah Anda</p>
+                <div class="text-8xl font-extrabold my-2 gold-text-gradient">92</div>
+                <p class="text-2xl font-bold" style="color: var(--secondary-emerald-green);">Sangat Baik</p>
+                <p class="text-sm text-gray-400 mt-2">Batas Pembiayaan: Hingga Rp 50.000.000</p>
+            </div>
+
+            <h3 class="text-xl font-bold mt-8 mb-4" style="color: var(--primary-dark-blue);">Faktor Penentu Skor</h3>
+            <div class="space-y-3">
+                <!-- Detail Perilaku -->
+                <div class="card-elegant p-3 flex justify-between items-center border-l-4 border-green-500">
+                    <p class="font-semibold text-gray-700">Ketepatan Pembayaran</p>
+                    <span class="font-bold text-sm text-green-700">100% On-Time</span>
+                </div>
+                <div class="card-elegant p-3 flex justify-between items-center border-l-4 border-yellow-500">
+                    <p class="font-semibold text-gray-700">Riwayat Akad</p>
+                    <span class="font-bold text-sm text-yellow-700">Tidak Ada Pelanggaran</span>
+                </div>
+                <div class="card-elegant p-3 flex justify-between items-center border-l-4 border-blue-500">
+                    <p class="font-semibold text-gray-700">Rasio Kewajiban</p>
+                    <span class="font-bold text-sm text-blue-700">20% (Ideal)</span>
+                </div>
+            </div>
+
+            <h3 class="text-xl font-bold mt-8 mb-4" style="color: var(--primary-dark-blue);">Tips Meningkatkan</h3>
+            <div class="card-elegant p-4 border-l-4 border-[#D4AF37]">
+                <p class="font-semibold text-gray-700">Target Selanjutnya: Skor 95+</p>
+                <p class="text-sm text-gray-600 mt-1">
+                    Ajukan dan selesaikan dua pembiayaan berskala kecil untuk diversifikasi dan bukti komitmen amanah yang lebih kuat.
+                </p>
+            </div>
+        </div>
+
+        <!-- 12. Edukasi Syariah -->
+        <div id="education" class="screen pb-32">
+            <div class="header-bar-minimal">
+                <button onclick="showScreen('dashboard')"><i data-lucide="arrow-left" class="w-6 h-6 text-gray-600"></i></button>
+                <h1 class="text-xl font-bold" style="color: var(--primary-dark-blue);">Pusat Ilmu Syariah</h1>
+                <i data-lucide="layers-3" class="w-6 h-6 text-gray-600"></i>
+            </div>
+
+            <h2 class="text-2xl font-bold mt-4 mb-6" style="color: var(--primary-dark-blue);">Artikel Terbaru</h2>
+
+            <div class="space-y-4">
+                <!-- Content Card 1 (Terkait Murabahah) -->
+                <div class="card-elegant p-4 flex space-x-4 items-start border-l-4 border-[#1FAA59]">
+                    <div class="icon-round-gold-accent mt-1 bg-green-100/50"><i data-lucide="scale" class="w-5 h-5 text-[#1FAA59]"></i></div>
+                    <div class="flex-grow">
+                        <p class="text-xs font-semibold text-gray-500">Fiqh Muamalat | 10 Min Baca</p>
+                        <h4 class="font-extrabold text-base mt-1" style="color: var(--primary-dark-blue);">Mengapa Margin Bukan Riba? Konsep Jual Beli Islam</h4>
+                        <a href="#" class="text-sm font-bold mt-1 inline-block" style="color: var(--secondary-emerald-green);">Baca Artikel</a>
+                    </div>
+                </div>
+                
+                <!-- Content Card 2 (Terkait Qardh) -->
+                <div class="card-elegant p-4 flex space-x-4 items-start border-l-4 border-[#D4AF37]">
+                    <div class="icon-round-gold-accent mt-1"><i data-lucide="hand-heart" class="w-5 h-5"></i></div>
+                    <div class="flex-grow">
+                        <p class="text-xs font-semibold text-gray-500">Tazkiyah Harta | 7 Min Baca</p>
+                        <h4 class="font-extrabold text-base mt-1" style="color: var(--primary-dark-blue);">Qardhul Hasan: Memaknai Tolong Menolong Tanpa Imbalan</h4>
+                        <a href="#" class="text-sm font-bold mt-1 inline-block" style="color: var(--secondary-emerald-green);">Baca Artikel</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 13. Riwayat Transaksi -->
+        <div id="history" class="screen pb-32">
+            <div class="header-bar-minimal">
+                <button onclick="showScreen('dashboard')"><i data-lucide="arrow-left" class="w-6 h-6 text-gray-600"></i></button>
+                <h1 class="text-xl font-bold" style="color: var(--primary-dark-blue);">Riwayat Transaksi</h1>
+                <span class="w-6"></span>
+            </div>
+
+            <h2 class="text-2xl font-bold mt-4 mb-6" style="color: var(--primary-dark-blue);">Aktivitas Keuangan Anda</h2>
+
+            <!-- Filter Status - Menggunakan overflow-x-auto untuk horizontal scroll -->
+            <div id="history-filters" class="flex space-x-3 overflow-x-auto pb-3 -mx-6 px-6">
+                <!-- Menggunakan fungsi showHistoryFilter untuk implementasi aktif/non-aktif -->
+                <button class="filter-button active-history-filter" data-filter="Semua" onclick="showHistoryFilter('Semua')">Semua</button>
+                <button class="filter-button" data-filter="Berjalan" onclick="showHistoryFilter('Berjalan')">Cicilan Berjalan</button>
+                <button class="filter-button" data-filter="Selesai" onclick="showHistoryFilter('Selesai')">Selesai</button>
+                <button class="filter-button" data-filter="Pending" onclick="showHistoryFilter('Pending')">Pending/Verifikasi</button>
+            </div>
+
+            <div id="transaction-list" class="mt-4 space-y-3">
+                <!-- Transaction Item 1 (Berjalan/Yellow) - Aktif default -->
+                <div class="card-elegant transaction-item p-4 flex justify-between items-center border-l-4 border-yellow-500" data-status="Pending">
+                    <div class="flex items-center space-x-3">
+                        <i data-lucide="loader-2" class="w-6 h-6 animate-spin text-yellow-500"></i>
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">10 Feb 2024</p>
+                            <h4 class="font-bold" style="color: var(--primary-dark-blue);">Pengajuan Proyek UMKM</h4>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-extrabold text-lg" style="color: var(--primary-dark-blue);">Rp 7.8 Juta</p>
+                        <span class="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">Verifikasi</span>
+                    </div>
+                </div>
+                
+                <!-- Transaction Item 2 (Berjalan/Yellow) - Aktif default -->
+                <div class="card-elegant transaction-item p-4 flex justify-between items-center border-l-4 border-yellow-500" data-status="Berjalan">
+                    <div class="flex items-center space-x-3">
+                        <i data-lucide="wallet" class="w-6 h-6 text-yellow-500"></i>
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">20 Jan 2024</p>
+                            <h4 class="font-bold" style="color: var(--primary-dark-blue);">Cicilan Murabahah (7/24)</h4>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-extrabold text-lg" style="color: var(--primary-dark-blue);">-Rp 466K</p>
+                        <span class="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full">Belum Bayar</span>
+                    </div>
+                </div>
+
+                <!-- Transaction Item 3 (Selesai/Green) -->
+                <div class="card-elegant transaction-item p-4 flex justify-between items-center border-l-4 border-[#1FAA59]" data-status="Selesai">
+                    <div class="flex items-center space-x-3">
+                         <i data-lucide="check-circle" class="w-6 h-6" style="color: var(--secondary-emerald-green);"></i>
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">20 Des 2023</p>
+                            <h4 class="font-bold" style="color: var(--primary-dark-blue);">Cicilan Murabahah (6/24)</h4>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-extrabold text-lg" style="color: var(--secondary-emerald-green);">+Rp 466K</p>
+                        <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Lunas</span>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const navBar = document.getElementById('nav-bar');
+        const screens = document.querySelectorAll('.screen');
+        const navigatableScreens = ['dashboard', 'submission', 'catalog', 'profile', 'scoring', 'education', 'history', 'security'];
+        
+        // --- STATE PENGGUNA ---
+        let userData = {
+            name: "Fulan bin Fulanah",
+            profileImageUrl: "https://placehold.co/100x100/0A2A43/D4AF37?text=M"
+        };
+
+        // --- DATA PRODUK UNTUK KATALOG ---
+        const products = [
+            { id: 1, category: 'Elektronik', name: 'Laptop Amanah Pro 2024', price: '12.500.000', rating: 4.9, imageText: 'Gawai', imageColor: '0A2A43/D4AF37' },
+            { id: 2, category: 'Fashion Muslim', name: 'Baju Koko Syar\'i (Set)', price: '950.000', rating: 4.7, imageText: 'Baju', imageColor: '0A2A43/D4AF37' },
+            { id: 3, category: 'UMKM', name: 'Paket Kopi Nusantara (10kg)', price: '1.200.000', rating: 4.8, imageText: 'Kopi', imageColor: '1FAA59/FCFDFE' },
+            { id: 4, category: 'Elektronik', name: 'Smartphone Halal 5G', price: '4.500.000', rating: 4.6, imageText: 'HP', imageColor: 'D4AF37/0A2A43' },
+            { id: 5, category: 'UMKM', name: 'Gerobak Usaha Lipat', price: '2.800.000', rating: 4.5, imageText: 'Gerobak', imageColor: '0A2A43/D4AF37' },
+            { id: 6, category: 'Fashion Muslim', name: 'Khimar Instan Premium', price: '320.000', rating: 4.9, imageText: 'Jilbab', imageColor: '1FAA59/FCFDFE' },
+            { id: 7, category: 'Properti', name: 'Tanah Kavling Syariah', price: '85.000.000', rating: 5.0, imageText: 'Tanah', imageColor: 'D4AF37/0A2A43' },
+            { id: 8, category: 'Lainnya', name: 'Paket Kursus Barista Halal', price: '1.500.000', rating: 4.7, imageText: 'Edukasi', imageColor: '0A2A43/D4AF37' },
+        ];
+        
+        // Ambil semua kategori unik
+        const allCategories = ['Semua', ...new Set(products.map(p => p.category))];
+
+
+        // Function to render the product card HTML
+        function createProductCard(product) {
+            return `
+                <div class="card-elegant product-card p-4 flex space-x-4 items-center hover:shadow-xl" data-category="${product.category}">
+                    <img src="https://placehold.co/90x90/${product.imageColor}?text=${product.imageText}" alt="Produk" class="rounded-xl w-24 h-24 object-cover">
+                    <div class="flex-grow">
+                        <p class="text-sm font-medium text-gray-500">${product.category} | ⭐️ ${product.rating}</p>
+                        <h4 class="font-extrabold text-lg leading-tight mt-1" style="color: var(--primary-dark-blue);">${product.name}</h4>
+                        <p class="text-xl font-bold mt-1" style="color: var(--secondary-emerald-green);">Rp ${product.price}</p>
+                    </div>
+                    <button class="px-3 py-1 text-xs font-bold rounded-lg shrink-0 h-8" style="background-color: var(--accent-gold); color: white;" onclick="showScreen('submission')">
+                        Ajukan
+                    </button>
+                </div>
+            `;
+        }
+        
+        // Function to render the filter buttons
+        function renderFilters() {
+            const filterContainer = document.getElementById('category-filters');
+            if (!filterContainer) return;
+
+            filterContainer.innerHTML = ''; // Clear existing buttons
+
+            allCategories.forEach(category => {
+                const button = document.createElement('button');
+                button.textContent = category;
+                button.className = 'filter-button';
+                button.dataset.category = category;
+                button.onclick = () => filterProducts(category);
+                
+                if (category === 'Semua') {
+                    button.classList.add('active-filter'); // Set 'Semua' as active by default
+                }
+                
+                filterContainer.appendChild(button);
+            });
+        }
+        
+        // Function to render the products (full list initially)
+        function renderProducts(filteredProducts = products) {
+            const listContainer = document.getElementById('product-list');
+            if (!listContainer) return;
+            
+            listContainer.innerHTML = filteredProducts.map(createProductCard).join('');
+        }
+        
+        // Function to filter products when a button is clicked
+        function filterProducts(category) {
+            // 1. Update button visual state
+            const buttons = document.querySelectorAll('#category-filters .filter-button');
+            buttons.forEach(btn => {
+                btn.classList.remove('active-filter');
+                if (btn.dataset.category === category) {
+                    btn.classList.add('active-filter');
+                }
+            });
+            
+            // 2. Filter data
+            let filteredList;
+            if (category === 'Semua') {
+                filteredList = products;
+            } else {
+                filteredList = products.filter(p => p.category === category);
+            }
+
+            // 3. Render filtered list
+            renderProducts(filteredList);
+            
+            // 4. Re-render Lucide icons 
+            lucide.createIcons();
+        }
+
+        // --- FUNGSI RIWAYAT TRANSAKSI (HISTORY) BARU ---
+        function showHistoryFilter(status) {
+            const buttons = document.querySelectorAll('#history-filters .filter-button');
+            const items = document.querySelectorAll('.transaction-item');
+
+            // 1. Update button visual state
+            buttons.forEach(btn => {
+                btn.classList.remove('active-history-filter');
+                btn.style.backgroundColor = '#e5e7eb'; // Default gray
+                btn.style.color = '#4b5563'; // Default gray-700
+
+                if (btn.dataset.filter === status) {
+                    btn.style.backgroundColor = 'var(--secondary-emerald-green)';
+                    btn.style.color = 'white';
+                    btn.classList.add('active-history-filter');
+                }
+            });
+
+            // 2. Filter transaction items
+            items.forEach(item => {
+                const itemStatus = item.dataset.status;
+                if (status === 'Semua' || itemStatus === status) {
+                    item.style.display = 'flex'; // Tampilkan item yang sesuai
+                } else {
+                    item.style.display = 'none'; // Sembunyikan item yang tidak sesuai
+                }
+            });
+            
+            // Re-render Lucide icons 
+            lucide.createIcons();
+        }
+        
+        // --- FUNGSI EDIT PROFIL ---
+        
+        // Memperbarui semua elemen yang menampilkan nama dan foto
+        function updateProfileUI() {
+            // 1. Update Dashboard
+            const dashboardNameEl = document.getElementById('dashboard-user-name');
+            const dashboardImgEl = document.getElementById('dashboard-profile-img');
+            if (dashboardNameEl) dashboardNameEl.textContent = userData.name.split(' ')[0]; // Hanya nama depan/panggilan
+            if (dashboardImgEl) dashboardImgEl.src = userData.profileImageUrl;
+
+            // 2. Update Profile Screen
+            const profileNameEl = document.getElementById('profile-user-name');
+            const profileImgEl = document.getElementById('profile-img');
+            if (profileNameEl) profileNameEl.textContent = userData.name;
+            if (profileImgEl) profileImgEl.src = userData.profileImageUrl;
+            
+            // 3. Update Edit Profile Screen (Input dan Preview)
+            const editNameInput = document.getElementById('edit-name-input');
+            const editImgPreviewEl = document.getElementById('edit-profile-img-preview');
+            if (editNameInput) editNameInput.value = userData.name;
+            if (editImgPreviewEl) editImgPreviewEl.src = userData.profileImageUrl;
+        }
+
+        // Fungsi untuk melihat pratinjau foto yang diunggah
+        function previewProfilePhoto(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('edit-profile-img-preview');
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Fungsi untuk menyimpan perubahan profil
+        function saveProfileChanges() {
+            const newName = document.getElementById('edit-name-input').value.trim();
+            const photoInput = document.getElementById('photo-upload');
+            const previewImgSrc = document.getElementById('edit-profile-img-preview').src;
+
+            if (!newName) {
+                console.error("Nama tidak boleh kosong!");
+                return;
+            }
+            
+            // 1. Simpan Nama Baru
+            userData.name = newName;
+            
+            // 2. Simpan Foto Baru (jika diubah)
+            if (photoInput.files && photoInput.files.length > 0) {
+                 // Disimpan sebagai Base64 (hanya untuk simulasi)
+                userData.profileImageUrl = previewImgSrc;
+            } else if (previewImgSrc.startsWith('data:image/')) {
+                // Jika sudah berupa base64 dari sesi sebelumnya, pertahankan
+                userData.profileImageUrl = previewImgSrc;
+            } else if (!previewImgSrc.startsWith('https://placehold.co')) {
+                 // Fallback to the original placeholder if somehow lost
+                 userData.profileImageUrl = "https://placehold.co/100x100/0A2A43/D4AF37?text=M";
+            }
+
+
+            // Perbarui UI di seluruh aplikasi
+            updateProfileUI();
+
+            // Berikan notifikasi (simulasi)
+            console.log("Perubahan profil berhasil disimpan!");
+
+            // Kembali ke halaman profil
+            showScreen('profile');
+        }
+
+
+        // Function to hide all screens and show the requested one
+        function showScreen(id) {
+            screens.forEach(screen => {
+                screen.style.display = 'none';
+                // Reset scroll position
+                screen.scrollTop = 0;
+            });
+
+            const targetScreen = document.getElementById(id);
+            if (targetScreen) {
+                targetScreen.style.display = 'block';
+
+                // Handle Bottom Navigation Bar visibility
+                if (navigatableScreens.includes(id) && id !== 'security' && id !== 'edit-profile') { 
+                    navBar.style.display = 'block';
+                    updateNavBar(id);
+                } else {
+                    navBar.style.display = 'none';
+                }
+            } else {
+                console.error(`Screen with ID '${id}' not found.`);
+            }
+
+            // Specific logic for screens that need UI update
+            if (id === 'dashboard' || id === 'profile' || id === 'edit-profile') {
+                updateProfileUI();
+            }
+
+            // Specific logic for CATALOG screen
+            if (id === 'catalog') {
+                renderFilters();
+                filterProducts('Semua'); // Tampilkan semua produk secara default saat masuk katalog
+            }
+            
+            // Specific logic for HISTORY screen
+            if (id === 'history') {
+                showHistoryFilter('Semua');
+            }
+
+
+            // Specific logic for OTP screen timer
+            if (id === 'otp') {
+                startOTPTimer();
+            }
+            
+            // Re-render lucide icons after screen switch
+            lucide.createIcons();
+        }
+        
+        // Function to highlight the active nav item
+        function updateNavBar(activeId) {
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                const icon = item.querySelector('i');
+                const text = item.querySelector('span');
+                // Mengekstrak ID dari atribut onclick
+                const match = item.getAttribute('onclick').match(/'([^']+)'/);
+                const buttonId = match ? match[1] : null;
+                
+                // Reset styles
+                if (icon) icon.style.color = '#9CA3AF'; // text-gray-400
+                if (text) text.style.color = '#9CA3AF';
+                
+                // Special handling for the center submission button
+                if (buttonId === 'submission') {
+                    const centerDiv = item.querySelector('div');
+                    if (centerDiv) centerDiv.style.boxShadow = '0 5px 15px rgba(31, 170, 89, 0.45)';
+                    if (icon) icon.style.color = 'white';
+                    if (text) text.style.color = 'var(--primary-dark-blue)';
+                }
+
+                // Set active styles
+                if (buttonId === activeId) {
+                    if (icon && buttonId !== 'submission') icon.style.color = 'var(--secondary-emerald-green)';
+                    if (text) text.style.color = 'var(--secondary-emerald-green)';
+                    if (buttonId === 'submission') {
+                        // The submission button's main color is always green, but its text should be prominent
+                        if (text) text.style.color = 'var(--secondary-emerald-green)';
+                    }
+                }
+            });
+        }
+        
+        let otpInterval;
+
+        function startOTPTimer() {
+            clearInterval(otpInterval); // Clear any existing timer
+            let timeLeft = 59;
+            const timerEl = document.getElementById('otp-timer');
+            const resendLink = document.getElementById('resend-link');
+            
+            if (timerEl && resendLink) {
+                resendLink.classList.add('text-gray-400');
+                resendLink.classList.remove('text-[#1FAA59]');
+                resendLink.onclick = null;
+                
+                otpInterval = setInterval(() => {
+                    if (timeLeft <= 0) {
+                        clearInterval(otpInterval);
+                        timerEl.textContent = '0 detik';
+                        resendLink.classList.remove('text-gray-400');
+                        resendLink.classList.add('text-[#1FAA59]');
+                        resendLink.onclick = () => {
+                            startOTPTimer();
+                        };
+                    } else {
+                        timerEl.textContent = `${timeLeft} detik`;
+                        timeLeft--;
+                    }
+                }, 1000);
+            }
+        }
+
+        // Initial load: show the Landing Page
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            updateProfileUI(); // Update initial profile data
+            showScreen('landing');
+        });
+
+    </script>
+</body>
+</html>
